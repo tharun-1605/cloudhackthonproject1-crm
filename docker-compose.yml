@@ -1,0 +1,77 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-crm}
+      POSTGRES_USER: ${POSTGRES_USER:-crm_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-crm_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: apps/auth-service/Dockerfile
+    environment:
+      PORT: ${AUTH_PORT:-4001}
+      DATABASE_URL: ${DATABASE_URL:-postgres://crm_user:crm_password@postgres:5432/crm}
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret}
+    depends_on:
+      - postgres
+    ports:
+      - "4001:4001"
+
+  crm-service:
+    build:
+      context: .
+      dockerfile: apps/crm-service/Dockerfile
+    environment:
+      PORT: ${CRM_PORT:-4002}
+      DATABASE_URL: ${DATABASE_URL:-postgres://crm_user:crm_password@postgres:5432/crm}
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret}
+    depends_on:
+      - postgres
+      - auth-service
+    ports:
+      - "4002:4002"
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: apps/notification-service/Dockerfile
+    environment:
+      PORT: ${NOTIFICATION_PORT:-4003}
+      DATABASE_URL: ${DATABASE_URL:-postgres://crm_user:crm_password@postgres:5432/crm}
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret}
+      AWS_REGION: ${AWS_REGION:-ap-south-1}
+      SES_FROM_EMAIL: ${SES_FROM_EMAIL:-sales-crm@example.com}
+      EMAIL_MODE: ${EMAIL_MODE:-console}
+    depends_on:
+      - postgres
+      - crm-service
+    ports:
+      - "4003:4003"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_AUTH_API_URL: ${VITE_AUTH_API_URL:-http://localhost:4001}
+        VITE_CRM_API_URL: ${VITE_CRM_API_URL:-http://localhost:4002}
+        VITE_NOTIFICATION_API_URL: ${VITE_NOTIFICATION_API_URL:-http://localhost:4003}
+    depends_on:
+      - auth-service
+      - crm-service
+      - notification-service
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres_data:
+

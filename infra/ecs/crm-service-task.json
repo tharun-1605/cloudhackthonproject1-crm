@@ -1,0 +1,30 @@
+{
+  "family": "crm-data-service",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::<account-id>:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "crm-service",
+      "image": "<account-id>.dkr.ecr.<region>.amazonaws.com/crm-service:latest",
+      "portMappings": [{ "containerPort": 4002, "protocol": "tcp" }],
+      "essential": true,
+      "environment": [
+        { "name": "PORT", "value": "4002" },
+        { "name": "DATABASE_URL", "value": "<rds-connection-string>" },
+        { "name": "JWT_SECRET", "value": "<jwt-secret>" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/crm-service",
+          "awslogs-region": "<region>",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
+

@@ -1,0 +1,16 @@
+FROM node:20-alpine
+WORKDIR /app
+ARG VITE_AUTH_API_URL
+ARG VITE_CRM_API_URL
+ARG VITE_NOTIFICATION_API_URL
+ENV VITE_AUTH_API_URL=$VITE_AUTH_API_URL
+ENV VITE_CRM_API_URL=$VITE_CRM_API_URL
+ENV VITE_NOTIFICATION_API_URL=$VITE_NOTIFICATION_API_URL
+COPY package.json ./
+COPY apps/web/package.json apps/web/package.json
+RUN npm install
+COPY apps/web apps/web
+WORKDIR /app/apps/web
+EXPOSE 5173
+CMD ["npm", "run", "dev"]
+

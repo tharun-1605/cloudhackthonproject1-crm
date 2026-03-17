@@ -1,0 +1,40 @@
+{
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ECS CPU Utilization",
+        "metrics": [
+          ["AWS/ECS", "CPUUtilization", "ClusterName", "crm-cluster", "ServiceName", "auth-service"],
+          [".", ".", ".", ".", "ServiceName", "crm-service"],
+          [".", ".", ".", ".", "ServiceName", "notification-service"],
+          [".", ".", ".", ".", "ServiceName", "web"]
+        ],
+        "period": 300,
+        "stat": "Average",
+        "region": "ap-south-1"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "RDS Connections",
+        "metrics": [
+          ["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", "crm-postgres"]
+        ],
+        "period": 300,
+        "stat": "Average",
+        "region": "ap-south-1"
+      }
+    }
+  ]
+}
+
